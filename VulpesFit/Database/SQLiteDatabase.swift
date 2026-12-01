@@ -60,6 +60,16 @@ final class SQLiteDatabase: @unchecked Sendable {
         lock.unlock()
     }
 
+    private func columnString(_ stmt: OpaquePointer?, _ index: Int32) -> String {
+        guard let ptr = sqlite3_column_text(stmt, index) else { return "" }
+        return String(cString: ptr)
+    }
+
+    private func errorMessage(_ db: OpaquePointer?) -> String {
+        guard let db, let ptr = sqlite3_errmsg(db) else { return "Unknown SQLite error" }
+        return String(cString: ptr)
+    }
+
     private func open() throws {
         lock.lock()
         defer { lock.unlock() }
@@ -323,19 +333,19 @@ final class SQLiteDatabase: @unchecked Sendable {
 
         var results: [Exercise] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
-            let id = String(cString: sqlite3_column_text(stmt, 0))
-            let name = String(cString: sqlite3_column_text(stmt, 1))
-            let patternRaw = String(cString: sqlite3_column_text(stmt, 2))
+            let id = columnString(stmt, 0)
+            let name = columnString(stmt, 1)
+            let patternRaw = columnString(stmt, 2)
             let tier = sqlite3_column_double(stmt, 3)
-            let musclesStr = String(cString: sqlite3_column_text(stmt, 4))
-            let equipStr = String(cString: sqlite3_column_text(stmt, 5))
+            let musclesStr = columnString(stmt, 4)
+            let equipStr = columnString(stmt, 5)
             let masterySets = Int(sqlite3_column_int(stmt, 6))
             let masteryReps = Int(sqlite3_column_int(stmt, 7))
             let masteryRPE = Int(sqlite3_column_int(stmt, 8))
-            let cueMove = String(cString: sqlite3_column_text(stmt, 9))
-            let cueMistake = String(cString: sqlite3_column_text(stmt, 10))
-            let startImg = String(cString: sqlite3_column_text(stmt, 11))
-            let endImg = String(cString: sqlite3_column_text(stmt, 12))
+            let cueMove = columnString(stmt, 9)
+            let cueMistake = columnString(stmt, 10)
+            let startImg = columnString(stmt, 11)
+            let endImg = columnString(stmt, 12)
             let isMobility = sqlite3_column_int(stmt, 13) == 1
 
             let rawMuscles = (try? decoder.decode([String: Double].self, from: Data(musclesStr.utf8))) ?? [:]
@@ -379,9 +389,9 @@ final class SQLiteDatabase: @unchecked Sendable {
         defer { sqlite3_finalize(stmt) }
         var edges: [ProgressionEdge] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
-            let fromId = String(cString: sqlite3_column_text(stmt, 0))
-            let toId = String(cString: sqlite3_column_text(stmt, 1))
-            let typeRaw = String(cString: sqlite3_column_text(stmt, 2))
+            let fromId = columnString(stmt, 0)
+            let toId = columnString(stmt, 1)
+            let typeRaw = columnString(stmt, 2)
             edges.append(ProgressionEdge(
                 fromExerciseId: fromId,
                 toExerciseId: toId,
@@ -406,10 +416,10 @@ final class SQLiteDatabase: @unchecked Sendable {
 
         var profiles: [EquipmentProfile] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
-            let id = String(cString: sqlite3_column_text(stmt, 0))
-            let name = String(cString: sqlite3_column_text(stmt, 1))
-            let equipStr = String(cString: sqlite3_column_text(stmt, 2))
-            let weightsStr = String(cString: sqlite3_column_text(stmt, 3))
+            let id = columnString(stmt, 0)
+            let name = columnString(stmt, 1)
+            let equipStr = columnString(stmt, 2)
+            let weightsStr = columnString(stmt, 3)
             let isActive = sqlite3_column_int(stmt, 4) == 1
             let equipRaw = (try? decoder.decode([String].self, from: Data(equipStr.utf8))) ?? []
             let equipSet = Set(equipRaw.compactMap { EquipmentItem(rawValue: $0) })
@@ -468,9 +478,9 @@ final class SQLiteDatabase: @unchecked Sendable {
         var goals: [FitnessGoal] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
             goals.append(FitnessGoal(
-                id: String(cString: sqlite3_column_text(stmt, 0)),
-                title: String(cString: sqlite3_column_text(stmt, 1)),
-                targetExerciseId: String(cString: sqlite3_column_text(stmt, 2)),
+                id: columnString(stmt, 0),
+                title: columnString(stmt, 1),
+                targetExerciseId: columnString(stmt, 2),
                 targetReps: Int(sqlite3_column_int(stmt, 3)),
                 targetWeightLbs: sqlite3_column_double(stmt, 4),
                 isActive: sqlite3_column_int(stmt, 5) == 1,
@@ -543,7 +553,7 @@ final class SQLiteDatabase: @unchecked Sendable {
             let unlockedAt = sqlite3_column_type(stmt, 5) == SQLITE_NULL ? nil : Date(timeIntervalSince1970: sqlite3_column_double(stmt, 5))
             let masteredAt = sqlite3_column_type(stmt, 6) == SQLITE_NULL ? nil : Date(timeIntervalSince1970: sqlite3_column_double(stmt, 6))
             list.append(UserNodeProgress(
-                exerciseId: String(cString: sqlite3_column_text(stmt, 0)),
+                exerciseId: columnString(stmt, 0),
                 isUnlocked: sqlite3_column_int(stmt, 1) == 1,
                 isMastered: sqlite3_column_int(stmt, 2) == 1,
                 bestReps: Int(sqlite3_column_int(stmt, 3)),
@@ -603,13 +613,13 @@ final class SQLiteDatabase: @unchecked Sendable {
 
         var sessions: [WorkoutSession] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
-            let id = String(cString: sqlite3_column_text(stmt, 0))
+            let id = columnString(stmt, 0)
             let startedAt = Date(timeIntervalSince1970: sqlite3_column_double(stmt, 1))
             let completedAt = sqlite3_column_type(stmt, 2) == SQLITE_NULL ? nil : Date(timeIntervalSince1970: sqlite3_column_double(stmt, 2))
             let duration = Int(sqlite3_column_int(stmt, 3))
-            let patternsStr = String(cString: sqlite3_column_text(stmt, 4))
+            let patternsStr = columnString(stmt, 4)
             let calories = sqlite3_column_double(stmt, 5)
-            let notes = String(cString: sqlite3_column_text(stmt, 6))
+            let notes = columnString(stmt, 6)
             let rawPatterns = (try? decoder.decode([String].self, from: Data(patternsStr.utf8))) ?? []
             let patterns = rawPatterns.compactMap { MovementPattern(rawValue: $0) }
             let sets = try fetchLoggedSetsUnlocked(sessionId: id, db: db)
@@ -638,9 +648,9 @@ final class SQLiteDatabase: @unchecked Sendable {
         var sets: [LoggedSet] = []
         while sqlite3_step(stmt) == SQLITE_ROW {
             sets.append(LoggedSet(
-                id: String(cString: sqlite3_column_text(stmt, 0)),
-                sessionId: String(cString: sqlite3_column_text(stmt, 1)),
-                exerciseId: String(cString: sqlite3_column_text(stmt, 2)),
+                id: columnString(stmt, 0),
+                sessionId: columnString(stmt, 1),
+                exerciseId: columnString(stmt, 2),
                 setNumber: Int(sqlite3_column_int(stmt, 3)),
                 reps: Int(sqlite3_column_int(stmt, 4)),
                 weightLbs: sqlite3_column_double(stmt, 5),
@@ -727,7 +737,7 @@ final class SQLiteDatabase: @unchecked Sendable {
         defer { sqlite3_finalize(stmt) }
         sqlite3_bind_text(stmt, 1, key, -1, SQLITE_TRANSIENT)
         if sqlite3_step(stmt) == SQLITE_ROW {
-            return String(cString: sqlite3_column_text(stmt, 0))
+            return columnString(stmt, 0)
         }
         return nil
     }

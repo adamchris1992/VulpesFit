@@ -33,31 +33,49 @@ final class HealthKitManager {
     func fetchLatestBodyWeight() async {
         guard let store else { return }
         let bodyMassType = HKQuantityType(.bodyMass)
-        let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
-        let query = HKSampleQuery(sampleType: bodyMassType, predicate: nil, limit: 1, sortDescriptors: [sort]) { _, samples, _ in
-            guard let sample = samples?.first as? HKQuantitySample else { return }
-            let lbs = sample.quantity.doubleValue(for: .pound())
-            Task { @MainActor in
-                self.latestBodyWeightLbs = lbs
+        let descriptor = HKSampleQueryDescriptor(
+            predicates: [.quantitySample(type: bodyMassType)],
+            sortDescriptors: [SortDescriptor(\.endDate, order: .reverse)],
+            limit: 1
+        )
+        do {
+            let samples = try await descriptor.result(for: store)
+            if let sample = samples.first {
+                self.latestBodyWeightLbs = sample.quantity.doubleValue(for: .pound())
             }
+        } catch {
+            // Ignore if unavailable or unauthorized
         }
-        store.execute(query)
     }
 
     func logWorkout(_ session: WorkoutSession) async {
         guard let store, let endDate = session.completedAt else { return }
+        await Self.saveWorkout(
+            store: store,
+            startedAt: session.startedAt,
+            endDate: endDate,
+            estimatedCalories: session.estimatedCalories
+        )
+    }
+
+    private nonisolated static func saveWorkout(
+        store: HKHealthStore,
+        startedAt: Date,
+        endDate: Date,
+        estimatedCalories: Double
+    ) async {
         let config = HKWorkoutConfiguration()
         config.activityType = .traditionalStrengthTraining
         config.locationType = .indoor
 
         let builder = HKWorkoutBuilder(healthStore: store, configuration: config, device: .local())
         do {
-            try await builder.beginCollection(at: session.startedAt)
-            let energy = HKQuantity(unit: .kilocalorie(), doubleValue: max(10, session.estimatedCalories))
+            try await builder.beginCollection(at: startedAt)
+            let energy = HKQuantity(unit: .kilocalorie(), doubleValue: max(10, estimatedCalories))
             let energySample = HKCumulativeQuantitySample(
                 type: HKQuantityType(.activeEnergyBurned),
                 quantity: energy,
-                start: session.startedAt,
+                start: startedAt,
                 end: endDate
             )
             try await builder.addSamples([energySample])
