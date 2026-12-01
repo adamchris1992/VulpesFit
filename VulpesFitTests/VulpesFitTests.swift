@@ -98,16 +98,16 @@ final class VulpesFitTests: XCTestCase {
         XCTAssertEqual(store.state.nextWorkoutDay, .a)
         XCTAssertTrue(store.state.isWeek1PlacementActive)
 
-        store.startWorkout(day: .a)
+        store.startWorkout()
         _ = store.logSet(ladderId: "standard_pushup", value: 15)
         store.finishWorkout()
         XCTAssertEqual(store.state.nextWorkoutDay, .b)
 
-        store.startWorkout(day: .b)
+        store.startWorkout()
         store.finishWorkout()
         XCTAssertEqual(store.state.nextWorkoutDay, .c)
 
-        store.startWorkout(day: .c)
+        store.startWorkout()
         store.finishWorkout()
         XCTAssertEqual(store.state.nextWorkoutDay, .a)
         XCTAssertEqual(store.state.currentWeekNumber, 2)

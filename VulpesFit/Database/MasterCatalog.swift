@@ -331,18 +331,8 @@ enum MasterCatalog {
         )
     ]
 
-    static let coreLadderIdsByDay: [WorkoutDay: [String]] = [
-        .a: ["standard_pushup", "pike_hspu", "squat_progression", "anti_extension"],
-        .b: ["horizontal_pull", "vertical_pull", "hinge_progression", "obliques_rotational"],
-        .c: ["dip_progression", "narrow_pushup", "lunge_progression", "flexion_core"]
-    ]
-
-    static func ladders(for day: WorkoutDay, includeBonus: Bool = false) -> [ExerciseLadder] {
-        if includeBonus {
-            return ladders.filter { $0.workoutDay == day }
-        }
-        let coreIds = coreLadderIdsByDay[day] ?? []
-        return coreIds.compactMap { id in ladders.first(where: { $0.id == id }) }
+    static func ladders(for day: WorkoutDay) -> [ExerciseLadder] {
+        ladders.filter { $0.workoutDay == day }
     }
 
     static func ladder(id: String) -> ExerciseLadder? {

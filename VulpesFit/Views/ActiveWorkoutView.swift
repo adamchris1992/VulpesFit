@@ -9,7 +9,7 @@ struct ActiveWorkoutView: View {
     @State private var showFinishConfirm: Bool = false
 
     private var ladders: [ExerciseLadder] {
-        MasterCatalog.ladders(for: store.activeWorkoutDay, includeBonus: store.activeIncludeBonusLadders)
+        MasterCatalog.ladders(for: store.activeWorkoutDay)
     }
 
     private var currentLadder: ExerciseLadder? {
@@ -145,7 +145,7 @@ struct ActiveWorkoutView: View {
             Spacer()
 
             VStack(spacing: 2) {
-                Text("\(store.activeWorkoutDay.title) • \(ladderIndex + 1)/\(max(1, ladders.count))")
+                Text("Week \(store.state.currentWeekNumber) • \(store.activeWorkoutDay.title) • \(ladderIndex + 1)/\(max(1, ladders.count))")
                     .font(.caption.weight(.bold).monospacedDigit())
                     .foregroundStyle(VulpesTheme.textSecondary)
                 Text(currentLadder?.name ?? "")

@@ -3,10 +3,9 @@ import SwiftUI
 struct TodayView: View {
     @Environment(LocalStore.self) private var store
 
-    @State private var selectedDay: WorkoutDay = .a
-    @State private var includeBonusLadders: Bool = false
-
     var body: some View {
+        let currentDay = store.state.nextWorkoutDay
+        let todaysLadders = MasterCatalog.ladders(for: currentDay)
         let pendingSkillChecks = store.ladders.filter { store.progress(for: $0.id).pendingSkillCheckTier != nil }
         let weekBalance = StatsCalculator.weeklyMuscleBalance(
             week: store.state.currentWeekNumber,
@@ -17,15 +16,15 @@ struct TodayView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    // Header + Week / XP
+                    // Header + Week / Day / XP
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack(spacing: 8) {
-                                Text("WEEK \(store.state.currentWeekNumber)")
+                                Text("WEEK \(store.state.currentWeekNumber) • \(currentDay.title.uppercased())")
                                     .font(.caption.weight(.bold).monospacedDigit())
                                     .foregroundStyle(VulpesTheme.emerald)
                                 if store.state.isWeek1PlacementActive {
-                                    Text("WEEK 1 PLACEMENT")
+                                    Text("PLACEMENT")
                                         .font(.caption2.weight(.bold))
                                         .foregroundStyle(.black)
                                         .padding(.horizontal, 8)
@@ -52,44 +51,15 @@ struct TodayView: View {
                         .vulpesCard()
                     }
 
-                    // A / B / C Rotation Switcher
-                    HStack(spacing: 8) {
-                        ForEach(WorkoutDay.allCases) { day in
-                            let isSelected = selectedDay == day
-                            let isNext = store.state.nextWorkoutDay == day
-                            Button {
-                                selectedDay = day
-                            } label: {
-                                VStack(spacing: 2) {
-                                    Text(day.title)
-                                        .font(.subheadline.weight(.bold))
-                                    if isNext {
-                                        Text("UP NEXT")
-                                            .font(.caption2.weight(.bold))
-                                    }
-                                }
-                                .foregroundStyle(isSelected ? .black : VulpesTheme.textPrimary)
-                                .frame(maxWidth: .infinity)
-                                .frame(height: 50)
-                                .background(isSelected ? VulpesTheme.emerald : VulpesTheme.surface)
-                                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                        .strokeBorder(isNext && !isSelected ? VulpesTheme.emerald : VulpesTheme.border, lineWidth: 1)
-                                )
-                            }
-                        }
-                    }
-
                     // Prominent Start Workout CTA
                     Button {
-                        store.startWorkout(day: selectedDay, includeBonus: includeBonusLadders)
+                        store.startWorkout()
                     } label: {
                         HStack {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Start \(selectedDay.title)")
+                                Text("Start Week \(store.state.currentWeekNumber) • \(currentDay.title)")
                                     .font(.title3.bold())
-                                Text(selectedDay.subtitle)
+                                Text("\(currentDay.subtitle) • \(todaysLadders.count) movements")
                                     .font(.caption.weight(.medium))
                             }
                             Spacer()
@@ -135,22 +105,13 @@ struct TodayView: View {
                         }
                     }
 
-                    // Today's Movement Ladders Preview
+                    // Today's Movement Ladders
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Text("\(selectedDay.title) Movements")
-                                .font(.headline)
-                                .foregroundStyle(VulpesTheme.textPrimary)
-                            Spacer()
-                            Toggle("Include Bonus", isOn: $includeBonusLadders)
-                                .labelsHidden()
-                                .tint(VulpesTheme.emerald)
-                            Text("Bonus")
-                                .font(.caption.weight(.semibold))
-                                .foregroundStyle(VulpesTheme.textSecondary)
-                        }
+                        Text("\(currentDay.title) Movements")
+                            .font(.headline)
+                            .foregroundStyle(VulpesTheme.textPrimary)
 
-                        ForEach(MasterCatalog.ladders(for: selectedDay, includeBonus: includeBonusLadders)) { ladder in
+                        ForEach(todaysLadders) { ladder in
                             let prog = store.progress(for: ladder.id)
                             let step = ladder.step(forTier: prog.currentTier)
                             HStack(spacing: 12) {
@@ -184,7 +145,7 @@ struct TodayView: View {
 
                     // Weekly Muscle Balance Summary
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("This Week's Muscle Balance")
+                        Text("Week \(store.state.currentWeekNumber) Muscle Balance")
                             .font(.headline)
                             .foregroundStyle(VulpesTheme.textPrimary)
 
@@ -209,9 +170,6 @@ struct TodayView: View {
                 .padding(16)
             }
             .background(VulpesTheme.background)
-            .onAppear {
-                selectedDay = store.state.nextWorkoutDay
-            }
         }
     }
 }

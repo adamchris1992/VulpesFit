@@ -11,7 +11,6 @@ final class LocalStore {
 
     // Active Workout Session State
     var activeWorkoutDay: WorkoutDay = .a
-    var activeIncludeBonusLadders: Bool = false
     var activeSessionSets: [LoggedSet] = []
     var activeSessionStartedAt: Date?
     var activeSkillChecksPassed: Int = 0
@@ -112,9 +111,8 @@ final class LocalStore {
 
     // MARK: - Workout Lifecycle
 
-    func startWorkout(day: WorkoutDay? = nil, includeBonus: Bool = false) {
-        activeWorkoutDay = day ?? state.nextWorkoutDay
-        activeIncludeBonusLadders = includeBonus
+    func startWorkout() {
+        activeWorkoutDay = state.nextWorkoutDay
         activeSessionSets = []
         activeSessionStartedAt = Date()
         activeSkillChecksPassed = 0

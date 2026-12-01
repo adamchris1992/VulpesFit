@@ -31,13 +31,21 @@ enum WorkoutDay: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
-    var title: String { "Workout \(rawValue)" }
+    var dayNumber: Int {
+        switch self {
+        case .a: return 1
+        case .b: return 2
+        case .c: return 3
+        }
+    }
+
+    var title: String { "Day \(dayNumber)" }
 
     var subtitle: String {
         switch self {
-        case .a: return "Push • Squat • Anti-Extension"
-        case .b: return "Pull • Hinge • Obliques & L-Sit"
-        case .c: return "Dips • Lunges • Leg Raises & Back"
+        case .a: return "Push • Shoulders • Squat • Core"
+        case .b: return "Pull • Hinge • Obliques • Front Lever"
+        case .c: return "Dips • Lunges • Calves • Leg Raises"
         }
     }
 
