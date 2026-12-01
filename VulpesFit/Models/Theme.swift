@@ -1,22 +1,18 @@
 import SwiftUI
 
 enum VulpesTheme {
-    // Core Surfaces
     static let background = Color(hex: 0x0E0F12)
     static let surface = Color(hex: 0x181A20)
     static let surfaceElevated = Color(hex: 0x20232B)
     static let border = Color(hex: 0x262932)
 
-    // Accents
     static let emerald = Color(hex: 0x10B981)
     static let emeraldDim = Color(hex: 0x10B981).opacity(0.18)
     static let amber = Color(hex: 0xF59E0B)
     static let amberDim = Color(hex: 0xF59E0B).opacity(0.18)
     static let crimson = Color(hex: 0xEF4444)
     static let slate = Color(hex: 0x64748B)
-    static let slateDim = Color(hex: 0x334155)
 
-    // Typography
     static let textPrimary = Color.white
     static let textSecondary = Color(hex: 0x94A3B8)
     static let textMuted = Color(hex: 0x64748B)

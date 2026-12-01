@@ -32,9 +32,6 @@ targets:
         CFBundleDisplayName: VulpesFit
         CFBundleShortVersionString: "$(MARKETING_VERSION)"
         CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
-        NSSupportsLiveActivities: true
-        NSHealthShareUsageDescription: "VulpesFit reads your body weight locally from Apple Health to personalize calisthenics and dumbbell load estimates. No data ever leaves your device."
-        NSHealthUpdateUsageDescription: "VulpesFit logs completed workouts and estimated active energy locally to Apple Health."
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: false
         UIUserInterfaceStyle: Dark
@@ -43,10 +40,6 @@ targets:
           UIImageName: ""
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
-    entitlements:
-      path: VulpesFit/VulpesFit.entitlements
-      properties:
-        com.apple.developer.healthkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.vulpes.fit
