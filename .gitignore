@@ -1,0 +1,14 @@
+# Xcode & Build
+*.xcodeproj
+build/
+DerivedData/
+.DS_Store
+
+# Signing & Secrets
+*.key
+*.cer
+*.p12
+*.mobileprovision
+
+# Local Conversation Sync
+conversation_history.txt
