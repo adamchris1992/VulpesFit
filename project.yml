@@ -63,3 +63,13 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/VulpesFit.app/$(BUNDLE_EXECUTABLE_NAME)"
         BUNDLE_LOADER: "$(TEST_HOST)"
+
+schemes:
+  VulpesFit:
+    build:
+      targets:
+        VulpesFit: all
+        VulpesFitTests: [test]
+    test:
+      targets:
+        - VulpesFitTests
