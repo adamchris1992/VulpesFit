@@ -9,18 +9,8 @@ final class LocalStore {
     var state: AppState
     let ladders: [ExerciseLadder] = MasterCatalog.ladders
 
-    // Active Workout Session State
-    var activeWorkoutDay: WorkoutDay = .a
-    var activeSessionSets: [LoggedSet] = []
-    var activeSessionStartedAt: Date?
-    var activeSkillChecksPassed: Int = 0
-    var activeSkillChecksFailed: Int = 0
-    var isWorkoutPresented: Bool = false
-
-    // Rest Timer
-    var restRemainingSeconds: Int = 0
-    var isResting: Bool = false
-    private var restTask: Task<Void, Never>?
+    // Lightweight check-offs for the current session only (not persisted as sets/reps)
+    var checkedLadderIds: Set<String> = []
 
     static func defaultStateURL() throws -> URL {
         let appSupport = try FileManager.default.url(
@@ -33,7 +23,7 @@ final class LocalStore {
         if !FileManager.default.fileExists(atPath: folder.path) {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         }
-        return folder.appendingPathComponent("vulpesfit_state.json")
+        return folder.appendingPathComponent("vulpesfit_v3_state.json")
     }
 
     init(stateURL: URL? = nil) {
@@ -41,7 +31,8 @@ final class LocalStore {
         if let stateURL {
             resolvedURL = stateURL
         } else {
-            resolvedURL = (try? Self.defaultStateURL()) ?? FileManager.default.temporaryDirectory.appendingPathComponent("vulpesfit_state.json")
+            resolvedURL = (try? Self.defaultStateURL())
+                ?? FileManager.default.temporaryDirectory.appendingPathComponent("vulpesfit_v3_state.json")
         }
         self.stateURL = resolvedURL
         self.state = Self.loadOrSeed(from: resolvedURL)
@@ -55,26 +46,14 @@ final class LocalStore {
             return decoded
         }
 
-        let now = Date()
-        let initialProgress = Dictionary(uniqueKeysWithValues: MasterCatalog.ladders.map { ladder in
-            (ladder.id, LadderProgress(
-                ladderId: ladder.id,
-                currentTier: 1,
-                xp: 0,
-                pendingSkillCheckTier: nil,
-                bestPerformance: 0,
-                calibratedInWeek1: false,
-                lastUpdated: now
-            ))
-        })
-
+        let initialTiers = Dictionary(
+            uniqueKeysWithValues: MasterCatalog.ladders.map { ($0.id, 0) }
+        )
         return AppState(
-            currentWeekNumber: 1,
-            nextWorkoutDay: .a,
-            week1CompletedDays: [],
-            ladderProgress: initialProgress,
-            completedWorkouts: [],
-            totalXP: 0
+            weekNumber: 1,
+            nextDay: .day1,
+            currentTierByLadder: initialTiers,
+            history: []
         )
     }
 
@@ -87,183 +66,67 @@ final class LocalStore {
         }
     }
 
-    func progress(for ladderId: String) -> LadderProgress {
-        state.ladderProgress[ladderId] ?? LadderProgress(
-            ladderId: ladderId,
-            currentTier: 1,
-            xp: 0,
-            pendingSkillCheckTier: nil,
-            bestPerformance: 0,
-            calibratedInWeek1: false,
-            lastUpdated: Date()
-        )
+    func tierIndex(for ladderId: String) -> Int {
+        guard let ladder = MasterCatalog.ladder(id: ladderId) else { return 0 }
+        let raw = state.currentTierByLadder[ladderId] ?? 0
+        return ladder.clampedIndex(raw)
     }
 
-    func lastSessionPerformance(for ladderId: String, tier: Int) -> Int? {
-        for workout in state.completedWorkouts.reversed() {
-            let matching = workout.sets.filter { $0.ladderId == ladderId && $0.tier == tier }
-            if let best = matching.map(\.value).max() {
-                return best
-            }
-        }
-        return nil
+    func currentExercise(for ladder: ExerciseLadder) -> String {
+        ladder.exerciseName(at: tierIndex(for: ladder.id))
     }
 
-    // MARK: - Workout Lifecycle
-
-    func startWorkout() {
-        activeWorkoutDay = state.nextWorkoutDay
-        activeSessionSets = []
-        activeSessionStartedAt = Date()
-        activeSkillChecksPassed = 0
-        activeSkillChecksFailed = 0
-        isWorkoutPresented = true
-    }
-
-    func logSet(ladderId: String, value: Int, restSeconds: Int = 75) -> Bool {
-        guard let ladder = MasterCatalog.ladder(id: ladderId) else { return false }
-        var prog = progress(for: ladderId)
-
-        let set = LoggedSet(
-            id: UUID().uuidString,
-            ladderId: ladderId,
-            tier: prog.currentTier,
-            value: value,
-            timestamp: Date()
-        )
-        activeSessionSets.append(set)
-
-        prog.xp += ProgressionLogic.setLoggedXP
-        state.totalXP += ProgressionLogic.setLoggedXP
-
-        let triggeredSkillCheck = ProgressionLogic.evaluateCheckpoint(
-            progress: &prog,
-            ladder: ladder,
-            sessionSets: activeSessionSets
-        )
-        state.ladderProgress[ladderId] = prog
-        save()
-
-        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-        startRestTimer(seconds: restSeconds)
-        return triggeredSkillCheck
-    }
-
-    func submitWeek1Calibration(ladderId: String, rating: Week1CalibrationRating, loggedValue: Int) {
+    func setTier(ladderId: String, index: Int) {
         guard let ladder = MasterCatalog.ladder(id: ladderId) else { return }
-        var prog = progress(for: ladderId)
-        ProgressionLogic.applyWeek1Placement(
-            progress: &prog,
-            ladder: ladder,
-            rating: rating,
-            loggedBest: loggedValue
-        )
-        state.ladderProgress[ladderId] = prog
+        state.currentTierByLadder[ladderId] = ladder.clampedIndex(index)
         save()
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
-    func resolveSkillCheck(ladderId: String, passed: Bool, achievedValue: Int) {
-        guard let ladder = MasterCatalog.ladder(id: ladderId) else { return }
-        var prog = progress(for: ladderId)
-        let xpEarned = ProgressionLogic.resolveSkillCheck(
-            progress: &prog,
-            ladder: ladder,
-            passed: passed,
-            achievedValue: achievedValue
-        )
-        state.ladderProgress[ladderId] = prog
-        state.totalXP += xpEarned
-
-        if passed {
-            activeSkillChecksPassed += 1
-            UINotificationFeedbackGenerator().notificationOccurred(.success)
+    func toggleChecked(ladderId: String) {
+        if checkedLadderIds.contains(ladderId) {
+            checkedLadderIds.remove(ladderId)
         } else {
-            activeSkillChecksFailed += 1
-            UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            checkedLadderIds.insert(ladderId)
         }
-        save()
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
     }
 
-    func setManualTier(ladderId: String, tier: Int) {
-        guard let ladder = MasterCatalog.ladder(id: ladderId) else { return }
-        var prog = progress(for: ladderId)
-        prog.currentTier = max(1, min(ladder.steps.count, tier))
-        prog.pendingSkillCheckTier = nil
-        prog.lastUpdated = Date()
-        state.ladderProgress[ladderId] = prog
-        save()
-    }
+    func completeCurrentWorkout() {
+        let day = state.nextDay
+        let todaysLadders = MasterCatalog.ladders(for: day)
+        let completedExercises = todaysLadders.map { ladder in
+            let idx = tierIndex(for: ladder.id)
+            return CompletedExercise(
+                id: UUID().uuidString,
+                ladderId: ladder.id,
+                ladderName: ladder.name,
+                tierIndex: idx,
+                exerciseName: ladder.exerciseName(at: idx)
+            )
+        }
 
-    func finishWorkout() {
-        stopRestTimer()
-        let end = Date()
-        let duration = max(60, Int(end.timeIntervalSince(activeSessionStartedAt ?? end)))
-        let wasWeek1 = state.isWeek1PlacementActive
-
-        let completed = CompletedWorkout(
+        let entry = CompletedWorkout(
             id: UUID().uuidString,
-            workoutDay: activeWorkoutDay,
-            weekNumber: state.currentWeekNumber,
-            isWeek1Placement: wasWeek1,
-            completedAt: end,
-            durationSeconds: duration,
-            sets: activeSessionSets,
-            skillChecksPassed: activeSkillChecksPassed,
-            skillChecksFailed: activeSkillChecksFailed
+            day: day,
+            weekNumber: state.weekNumber,
+            completedAt: Date(),
+            exercises: completedExercises
         )
-        state.completedWorkouts.append(completed)
+        state.history.insert(entry, at: 0)
 
-        if state.currentWeekNumber == 1 {
-            state.week1CompletedDays.insert(activeWorkoutDay)
+        if day == .day3 {
+            state.weekNumber += 1
         }
-
-        // Advance A -> B -> C -> A (and increment week when wrapping C -> A)
-        if activeWorkoutDay == .c {
-            state.currentWeekNumber += 1
-        }
-        state.nextWorkoutDay = activeWorkoutDay.next
-
+        state.nextDay = day.next
+        checkedLadderIds.removeAll()
         save()
-        isWorkoutPresented = false
+
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
     }
 
-    func cancelWorkout() {
-        stopRestTimer()
-        isWorkoutPresented = false
-    }
-
-    // MARK: - Rest Timer
-
-    func startRestTimer(seconds: Int) {
-        restTask?.cancel()
-        restRemainingSeconds = seconds
-        isResting = true
-
-        restTask = Task { [weak self] in
-            while let self, !Task.isCancelled, self.restRemainingSeconds > 0 {
-                try? await Task.sleep(for: .seconds(1))
-                guard !Task.isCancelled else { break }
-                self.restRemainingSeconds = max(0, self.restRemainingSeconds - 1)
-                if self.restRemainingSeconds == 0 {
-                    self.isResting = false
-                    UINotificationFeedbackGenerator().notificationOccurred(.success)
-                }
-            }
-        }
-    }
-
-    func stopRestTimer() {
-        restTask?.cancel()
-        restTask = nil
-        isResting = false
-        restRemainingSeconds = 0
-    }
-
-    func adjustRestTimer(by delta: Int) {
-        restRemainingSeconds = max(0, restRemainingSeconds + delta)
-        if restRemainingSeconds == 0 {
-            stopRestTimer()
-        }
+    func deleteHistoryEntry(id: String) {
+        state.history.removeAll { $0.id == id }
+        save()
     }
 }

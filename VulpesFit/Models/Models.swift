@@ -1,148 +1,75 @@
 import Foundation
 
-enum MuscleGroup: String, Codable, CaseIterable, Identifiable, Sendable {
-    case chestTriceps = "Chest & Triceps"
-    case shouldersTriceps = "Shoulders & Triceps"
-    case backBiceps = "Back & Biceps"
-    case compoundUpper = "Compound Upper Body"
-    case lowerBody = "Quadriceps, Glutes & Hamstrings"
-    case coreMidline = "Core & Midline"
-    case isometricHolds = "Full-Body & Isometric Holds"
-
-    var id: String { rawValue }
-
-    var shortName: String {
-        switch self {
-        case .chestTriceps: return "Chest"
-        case .shouldersTriceps: return "Shoulders"
-        case .backBiceps: return "Back & Arms"
-        case .compoundUpper: return "Muscle-Up"
-        case .lowerBody: return "Legs"
-        case .coreMidline: return "Core"
-        case .isometricHolds: return "Statics"
-        }
-    }
-}
-
 enum WorkoutDay: String, Codable, CaseIterable, Identifiable, Sendable {
-    case a = "A"
-    case b = "B"
-    case c = "C"
+    case day1 = "day1"
+    case day2 = "day2"
+    case day3 = "day3"
 
     var id: String { rawValue }
 
-    var dayNumber: Int {
+    var number: Int {
         switch self {
-        case .a: return 1
-        case .b: return 2
-        case .c: return 3
+        case .day1: return 1
+        case .day2: return 2
+        case .day3: return 3
         }
     }
 
-    var title: String { "Day \(dayNumber)" }
+    var title: String {
+        "Day \(number)"
+    }
 
     var subtitle: String {
         switch self {
-        case .a: return "Push • Shoulders • Squat • Core"
-        case .b: return "Pull • Hinge • Obliques • Front Lever"
-        case .c: return "Dips • Lunges • Calves • Leg Raises"
+        case .day1: return "Pull • Push • Squat • Row • Hinge • Core"
+        case .day2: return "Push • Row • Hinge • Push • Squat • Core"
+        case .day3: return "Push • Pull • Squat • Push • Hinge • Core"
         }
     }
 
     var next: WorkoutDay {
         switch self {
-        case .a: return .b
-        case .b: return .c
-        case .c: return .a
+        case .day1: return .day2
+        case .day2: return .day3
+        case .day3: return .day1
         }
-    }
-}
-
-enum TrackingType: String, Codable, Sendable {
-    case reps
-    case seconds
-
-    var unitLabel: String {
-        switch self {
-        case .reps: return "reps"
-        case .seconds: return "sec"
-        }
-    }
-}
-
-struct ExerciseStep: Identifiable, Codable, Hashable, Sendable {
-    let id: String
-    let ladderId: String
-    let tier: Int
-    let name: String
-    let trackingType: TrackingType
-    let checkpointTarget: Int
-    let targetSets: Int
-    let equipmentNote: String
-
-    var targetLabel: String {
-        "\(targetSets) × \(checkpointTarget) \(trackingType.unitLabel)"
     }
 }
 
 struct ExerciseLadder: Identifiable, Codable, Hashable, Sendable {
     let id: String
     let name: String
-    let muscleGroup: MuscleGroup
-    let workoutDay: WorkoutDay
-    let steps: [ExerciseStep]
+    let targetMuscles: String
+    let tiers: [String] // Ordered easy (index 0) -> hard (index 9)
 
-    func step(forTier tier: Int) -> ExerciseStep {
-        let clamped = max(1, min(steps.count, tier))
-        return steps[clamped - 1]
+    func clampedIndex(_ index: Int) -> Int {
+        max(0, min(tiers.count - 1, index))
+    }
+
+    func exerciseName(at index: Int) -> String {
+        tiers[clampedIndex(index)]
     }
 }
 
-struct LadderProgress: Codable, Hashable, Sendable {
-    var ladderId: String
-    var currentTier: Int
-    var xp: Int
-    var pendingSkillCheckTier: Int?
-    var bestPerformance: Int
-    var calibratedInWeek1: Bool
-    var lastUpdated: Date
-}
-
-enum Week1CalibrationRating: String, Codable, CaseIterable, Sendable {
-    case cantDoYet = "Can't Do Yet"
-    case partialModerate = "Partial / Moderate"
-    case hitTargetCleanly = "Hit Target Cleanly"
-}
-
-struct LoggedSet: Identifiable, Codable, Hashable, Sendable {
+struct CompletedExercise: Identifiable, Codable, Hashable, Sendable {
     let id: String
     let ladderId: String
-    let tier: Int
-    let value: Int
-    let timestamp: Date
+    let ladderName: String
+    let tierIndex: Int
+    let exerciseName: String
 }
 
 struct CompletedWorkout: Identifiable, Codable, Hashable, Sendable {
     let id: String
-    let workoutDay: WorkoutDay
+    let day: WorkoutDay
     let weekNumber: Int
-    let isWeek1Placement: Bool
     let completedAt: Date
-    let durationSeconds: Int
-    let sets: [LoggedSet]
-    let skillChecksPassed: Int
-    let skillChecksFailed: Int
+    let exercises: [CompletedExercise]
 }
 
 struct AppState: Codable, Sendable {
-    var currentWeekNumber: Int
-    var nextWorkoutDay: WorkoutDay
-    var week1CompletedDays: Set<WorkoutDay>
-    var ladderProgress: [String: LadderProgress]
-    var completedWorkouts: [CompletedWorkout]
-    var totalXP: Int
-
-    var isWeek1PlacementActive: Bool {
-        currentWeekNumber == 1 && week1CompletedDays.count < 3
-    }
+    var weekNumber: Int
+    var nextDay: WorkoutDay
+    var currentTierByLadder: [String: Int] // 0-based tier index per ladder
+    var history: [CompletedWorkout]
 }

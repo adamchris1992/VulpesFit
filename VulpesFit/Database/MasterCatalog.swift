@@ -2,368 +2,185 @@ import Foundation
 
 enum MasterCatalog {
     static let ladders: [ExerciseLadder] = [
-        // MARK: - Chest & Triceps (Horizontal Push)
-        makeLadder(
-            id: "standard_pushup",
-            name: "Standard Push-Up Progression",
-            muscleGroup: .chestTriceps,
-            workoutDay: .a,
-            items: [
-                ("Wall Push-Up", .reps, 15, 3, "Wall"),
-                ("Incline Push-Up (Counter)", .reps, 12, 3, "Counter / High Surface"),
-                ("Incline Push-Up (Chair)", .reps, 12, 3, "Sturdy Chair"),
-                ("Knee Push-Up", .reps, 12, 3, "Floor"),
-                ("Negative (Eccentric) Push-Up", .reps, 8, 3, "Floor (3–5s lower)"),
-                ("Full Push-Up", .reps, 12, 3, "Floor"),
-                ("Decline Push-Up", .reps, 10, 3, "Feet on Chair"),
-                ("Archer Push-Up", .reps, 8, 3, "Floor"),
-                ("Typewriter Push-Up", .reps, 8, 3, "Floor"),
-                ("Assisted One-Arm Push-Up", .reps, 6, 3, "Chair / Yoga Block"),
-                ("Straddle One-Arm Push-Up", .reps, 5, 3, "Floor"),
-                ("Full One-Arm Push-Up", .reps, 5, 3, "Floor")
+        ExerciseLadder(
+            id: "horizontal_push",
+            name: "Horizontal Push",
+            targetMuscles: "Chest, Front Delts, Triceps",
+            tiers: [
+                "Wall push-up",
+                "High incline push-up (counter/table)",
+                "Low incline push-up (bench/chair)",
+                "Standard floor push-up",
+                "Diamond / close-grip push-up",
+                "Decline push-up (feet elevated)",
+                "Ring push-up (turn-out at top)",
+                "Archer / typewriter push-up",
+                "Pseudo-planche push-up (lean + protraction)",
+                "Ring RTO pseudo-planche push-up / one-arm progression"
             ]
         ),
-        makeLadder(
-            id: "narrow_pushup",
-            name: "Narrow / Triceps Push-Up Progression",
-            muscleGroup: .chestTriceps,
-            workoutDay: .c,
-            items: [
-                ("Wall Diamond Push-Up", .reps, 15, 3, "Wall"),
-                ("Incline Diamond Push-Up", .reps, 12, 3, "Hands on Chair"),
-                ("Knee Diamond Push-Up", .reps, 12, 3, "Floor"),
-                ("Full Diamond (Close-Grip) Push-Up", .reps, 10, 3, "Floor"),
-                ("Sphinx Push-Up", .reps, 10, 3, "Floor"),
-                ("Bodyweight Triceps Extension", .reps, 10, 3, "Chair or Wall"),
-                ("Floor Bodyweight Triceps Extension (Tiger Bend)", .reps, 8, 3, "Floor"),
-                ("Pseudo Planche Push-Up", .reps, 8, 3, "Floor")
+        ExerciseLadder(
+            id: "vertical_push",
+            name: "Vertical Push",
+            targetMuscles: "Shoulders, Triceps, Upper Chest",
+            tiers: [
+                "Pike hold (feet on floor, hips high)",
+                "Incline pike push-up",
+                "Standard pike push-up",
+                "Elevated pike push-up",
+                "Support hold (bar or rings, locked elbows)",
+                "Bench / foot-assisted dip",
+                "Parallel bar / ring dip",
+                "Ring RTO dip",
+                "Chest-to-wall handstand hold",
+                "Wall-assisted HSPU / strict ring HSPU"
             ]
         ),
-        makeLadder(
-            id: "dip_progression",
-            name: "Dip Progression",
-            muscleGroup: .chestTriceps,
-            workoutDay: .c,
-            items: [
-                ("Chair Dip (Knees Bent)", .reps, 12, 3, "Sturdy Chair"),
-                ("Chair Dip (Legs Straight)", .reps, 12, 3, "Sturdy Chair"),
-                ("Assisted Ring Dip (Feet on Ground)", .reps, 10, 3, "Gymnastics Rings"),
-                ("Negative Ring Dip", .reps, 6, 3, "Gymnastics Rings"),
-                ("Ring Dip", .reps, 8, 3, "Gymnastics Rings"),
-                ("Bulgarian Ring Dip", .reps, 8, 3, "Gymnastics Rings")
-            ]
-        ),
-
-        // MARK: - Shoulders & Triceps (Vertical Push)
-        makeLadder(
-            id: "pike_hspu",
-            name: "Pike & Handstand Push-Up Progression",
-            muscleGroup: .shouldersTriceps,
-            workoutDay: .a,
-            items: [
-                ("Downward Dog Hold", .seconds, 30, 3, "Floor"),
-                ("Pike Push-Up (Feet on Floor)", .reps, 10, 3, "Floor"),
-                ("Elevated Pike Push-Up", .reps, 8, 3, "Feet on Chair"),
-                ("Wall Walk", .reps, 4, 3, "Wall"),
-                ("Chest-to-Wall Handstand Hold", .seconds, 30, 3, "Wall"),
-                ("Negative Wall Handstand Push-Up", .reps, 5, 3, "Wall"),
-                ("Wall Handstand Push-Up", .reps, 6, 3, "Wall"),
-                ("Deficit Wall Handstand Push-Up", .reps, 5, 3, "Books / Chairs"),
-                ("Freestanding Handstand Push-Up", .reps, 5, 3, "Floor"),
-                ("90-Degree Push-Up", .reps, 3, 3, "Floor")
-            ]
-        ),
-
-        // MARK: - Back & Biceps (Horizontal & Vertical Pull)
-        makeLadder(
+        ExerciseLadder(
             id: "horizontal_pull",
-            name: "Horizontal Pull (Row) Progression",
-            muscleGroup: .backBiceps,
-            workoutDay: .b,
-            items: [
-                ("Standing Doorframe / Towel Row", .reps, 15, 3, "Doorframe / Towel"),
-                ("High Incline Ring Row", .reps, 12, 3, "Gymnastics Rings"),
-                ("Medium Incline Ring Row (45°)", .reps, 12, 3, "Gymnastics Rings"),
-                ("Horizontal Ring Row (Knees Bent)", .reps, 10, 3, "Gymnastics Rings"),
-                ("Horizontal Ring Row (Legs Straight)", .reps, 10, 3, "Gymnastics Rings"),
-                ("Feet-Elevated Ring Row", .reps, 10, 3, "Rings + Chair"),
-                ("Archer Ring Row", .reps, 8, 3, "Gymnastics Rings"),
-                ("Tuck Front Lever Row", .reps, 6, 3, "Bar or Rings"),
-                ("Advanced Tuck Front Lever Row", .reps, 5, 3, "Bar or Rings"),
-                ("One-Arm Ring Row", .reps, 5, 3, "Gymnastics Rings")
+            name: "Horizontal Pull",
+            targetMuscles: "Mid/Lower Traps, Rhomboids, Rear Delts, Biceps",
+            tiers: [
+                "High-angle inverted row (bar or rings)",
+                "Bent-knee inverted row",
+                "Straight-body inverted row",
+                "Feet-elevated inverted row",
+                "Ring false-grip row",
+                "Archer row (bar or rings)",
+                "Tuck front-lever row",
+                "Advanced tuck / one-leg front-lever row",
+                "Straddle front-lever row",
+                "Full front-lever row"
             ]
         ),
-        makeLadder(
+        ExerciseLadder(
             id: "vertical_pull",
-            name: "Vertical Pull (Pull-Up & Chin-Up) Progression",
-            muscleGroup: .backBiceps,
-            workoutDay: .b,
-            items: [
-                ("Dead Hang", .seconds, 30, 3, "Pull-Up Bar"),
-                ("Scapular Pull-Up", .reps, 10, 3, "Pull-Up Bar"),
-                ("Foot-Assisted Pull-Up", .reps, 10, 3, "Bar + Chair"),
-                ("Negative (Eccentric) Chin-Up", .reps, 6, 3, "Pull-Up Bar"),
-                ("Full Chin-Up (Supinated)", .reps, 8, 3, "Pull-Up Bar"),
-                ("Negative (Eccentric) Pull-Up", .reps, 6, 3, "Pull-Up Bar"),
-                ("Full Pull-Up (Pronated)", .reps, 8, 3, "Pull-Up Bar"),
-                ("Wide-Grip Pull-Up", .reps, 8, 3, "Pull-Up Bar"),
-                ("Chest-to-Bar Pull-Up", .reps, 6, 3, "Pull-Up Bar"),
-                ("L-Sit Pull-Up", .reps, 6, 3, "Pull-Up Bar"),
-                ("Archer Pull-Up", .reps, 6, 3, "Pull-Up Bar"),
-                ("Typewriter Pull-Up", .reps, 6, 3, "Pull-Up Bar"),
-                ("Assisted One-Arm Chin-Up / Pull-Up", .reps, 4, 3, "Bar / Strap / Ring"),
-                ("Full One-Arm Chin-Up / Pull-Up", .reps, 3, 3, "Pull-Up Bar")
+            name: "Vertical Pull",
+            targetMuscles: "Lats, Teres Major, Biceps, Brachialis",
+            tiers: [
+                "Dead hang + scapular pulls",
+                "Band- or foot-assisted pull-up",
+                "Eccentric (slow negative) pull-up",
+                "Neutral-grip / chin-up (supinated)",
+                "Strict pronated pull-up",
+                "Ring pull-up with rotation",
+                "Chest-to-bar pull-up",
+                "L-sit pull-up",
+                "Archer pull-up",
+                "Weighted pull-up / strict muscle-up transition"
             ]
         ),
-
-        // MARK: - Compound Upper Body (Pull + Push)
-        makeLadder(
-            id: "compound_muscleup",
-            name: "Muscle-Up Progression",
-            muscleGroup: .compoundUpper,
-            workoutDay: .c,
-            items: [
-                ("Jumping Muscle-Up", .reps, 6, 3, "Bar or Rings"),
-                ("Negative Muscle-Up", .reps, 5, 3, "Bar or Rings"),
-                ("Kipping Bar Muscle-Up", .reps, 5, 3, "Pull-Up Bar"),
-                ("Strict Bar Muscle-Up", .reps, 3, 3, "Pull-Up Bar"),
-                ("Strict Ring Muscle-Up", .reps, 3, 3, "Gymnastics Rings")
+        ExerciseLadder(
+            id: "knee_dominant",
+            name: "Knee-Dominant Lower Body",
+            targetMuscles: "Quads, Glutes",
+            tiers: [
+                "Sit-to-stand / box squat",
+                "Bodyweight squat",
+                "Reverse lunge (alternating)",
+                "Bulgarian split squat",
+                "Pause / tempo split squat",
+                "Assisted pistol squat (ring/post)",
+                "Skater squat",
+                "Shrimp squat (rear-foot/hand-assisted)",
+                "Full pistol squat",
+                "Weighted / deficit pistol squat"
             ]
         ),
-
-        // MARK: - Quadriceps, Glutes & Hamstrings (Lower Body)
-        makeLadder(
-            id: "squat_progression",
-            name: "Squat Progression",
-            muscleGroup: .lowerBody,
-            workoutDay: .a,
-            items: [
-                ("Chair-Assisted Squat (Sit-to-Stand)", .reps, 15, 3, "Sturdy Chair"),
-                ("Chair Box Squat", .reps, 15, 3, "Sturdy Chair"),
-                ("Bodyweight Squat (Air Squat)", .reps, 15, 3, "Floor"),
-                ("Tempo / Pause Squat", .reps, 12, 3, "Floor"),
-                ("Jump Squat", .reps, 12, 3, "Floor"),
-                ("Bulgarian Split Squat", .reps, 10, 3, "Rear Foot on Chair"),
-                ("Assisted Pistol Squat", .reps, 8, 3, "Doorframe / Chair"),
-                ("Shrimp Squat (Beginner)", .reps, 8, 3, "Floor"),
-                ("Rolling Pistol Squat", .reps, 8, 3, "Floor"),
-                ("Full Pistol Squat", .reps, 6, 3, "Floor"),
-                ("Elevated Shrimp Squat", .reps, 6, 3, "Thick Book / Step"),
-                ("Dragon Squat", .reps, 5, 3, "Floor")
+        ExerciseLadder(
+            id: "hip_dominant",
+            name: "Hip-Dominant Lower Body",
+            targetMuscles: "Hamstrings, Glutes, Erectors",
+            tiers: [
+                "Glute bridge",
+                "Hip-hinge / good morning",
+                "Single-leg glute bridge",
+                "Supported single-leg RDL",
+                "Unassisted single-leg RDL",
+                "Ring / slider hamstring curl (assisted)",
+                "Nordic curl eccentric (controlled lower)",
+                "Full Nordic hamstring curl",
+                "Single-leg Nordic / elevated RDL",
+                "Weighted single-leg RDL / dragon squat hybrid"
             ]
         ),
-        makeLadder(
-            id: "lunge_progression",
-            name: "Lunge & Step Progression",
-            muscleGroup: .lowerBody,
-            workoutDay: .c,
-            items: [
-                ("Static Split Squat", .reps, 12, 3, "Floor"),
-                ("Assisted Reverse Lunge", .reps, 12, 3, "Hand on Chair"),
-                ("Reverse Lunge", .reps, 12, 3, "Floor"),
-                ("Forward Lunge", .reps, 12, 3, "Floor"),
-                ("Walking Lunge", .reps, 14, 3, "Floor"),
-                ("Side Lunge (Assisted Cossack)", .reps, 10, 3, "Hands on Floor"),
-                ("Full Cossack Squat", .reps, 10, 3, "Floor"),
-                ("Jumping Lunge", .reps, 12, 3, "Floor")
+        ExerciseLadder(
+            id: "anterior_core",
+            name: "Anterior Core",
+            targetMuscles: "Anterior Core & Anti-Extension",
+            tiers: [
+                "Dead bug (heel taps)",
+                "Forearm plank",
+                "Long-lever plank",
+                "Hollow-body tuck hold",
+                "Ring ab rollout (kneeling, short ROM)",
+                "Hollow-body hold (straight legs)",
+                "Hanging knee raises",
+                "Ring ab rollout (standing/feet-elevated)",
+                "Hanging leg raises / toes-to-bar",
+                "L-sit (parallettes/rings) → V-sit progression"
             ]
         ),
-        makeLadder(
-            id: "hinge_progression",
-            name: "Hinge & Posterior Chain Progression",
-            muscleGroup: .lowerBody,
-            workoutDay: .b,
-            items: [
-                ("Glute Bridge", .reps, 15, 3, "Floor"),
-                ("Single-Leg Glute Bridge", .reps, 12, 3, "Floor"),
-                ("Hip Thrust (Elevated)", .reps, 12, 3, "Chair / Couch"),
-                ("Single-Leg Hip Thrust", .reps, 10, 3, "Chair / Couch"),
-                ("Good Morning (Bodyweight)", .reps, 15, 3, "Floor"),
-                ("Single-Leg Romanian Deadlift", .reps, 10, 3, "Floor"),
-                ("Sliding Leg Curl", .reps, 10, 3, "Towel / Socks"),
-                ("Single-Leg Sliding Leg Curl", .reps, 8, 3, "Towel / Socks"),
-                ("Assisted Nordic Hamstring Curl", .reps, 6, 3, "Anchored Feet"),
-                ("Negative Nordic Hamstring Curl", .reps, 5, 3, "Anchored Feet"),
-                ("Full Nordic Hamstring Curl", .reps, 5, 3, "Anchored Feet")
-            ]
-        ),
-        makeLadder(
-            id: "calf_progression",
-            name: "Calf Progression",
-            muscleGroup: .lowerBody,
-            workoutDay: .c,
-            items: [
-                ("Seated Calf Raise", .reps, 20, 3, "Sturdy Chair"),
-                ("Standing Double-Leg Calf Raise (Floor)", .reps, 20, 3, "Floor"),
-                ("Standing Double-Leg Calf Raise (Elevated)", .reps, 15, 3, "Stair / Thick Book"),
-                ("Single-Leg Calf Raise (Floor)", .reps, 15, 3, "Floor"),
-                ("Single-Leg Calf Raise (Elevated)", .reps, 15, 3, "Stair / Thick Book")
-            ]
-        ),
-
-        // MARK: - Core & Midline
-        makeLadder(
-            id: "anti_extension",
-            name: "Anti-Extension (Plank & Rollout) Progression",
-            muscleGroup: .coreMidline,
-            workoutDay: .a,
-            items: [
-                ("Incline Plank", .seconds, 30, 3, "Hands on Chair"),
-                ("Knee Plank", .seconds, 30, 3, "Floor"),
-                ("Forearm Plank", .seconds, 45, 3, "Floor"),
-                ("High Plank", .seconds, 45, 3, "Floor"),
-                ("RKC Plank", .seconds, 25, 3, "Floor"),
-                ("Plank Shoulder Tap", .reps, 16, 3, "Floor"),
-                ("Body Saw", .reps, 12, 3, "Floor"),
-                ("Long-Lever Plank", .seconds, 30, 3, "Floor"),
-                ("Knee Towel Rollout", .reps, 10, 3, "Towel on Smooth Floor"),
-                ("Standing Towel Rollout", .reps, 8, 3, "Towel on Smooth Floor")
-            ]
-        ),
-        makeLadder(
-            id: "flexion_core",
-            name: "Flexion (Leg Raise & Sit-Up) Progression",
-            muscleGroup: .coreMidline,
-            workoutDay: .c,
-            items: [
-                ("Dead Bug", .reps, 12, 3, "Floor"),
-                ("Crunch", .reps, 15, 3, "Floor"),
-                ("Reverse Crunch", .reps, 15, 3, "Floor"),
-                ("Sit-Up", .reps, 15, 3, "Floor"),
-                ("Lying Leg Raise (Knees Bent)", .reps, 12, 3, "Floor"),
-                ("Lying Leg Raise (Legs Straight)", .reps, 12, 3, "Floor"),
-                ("V-Up", .reps, 10, 3, "Floor"),
-                ("Hanging Knee Raise", .reps, 10, 3, "Bar or Rings"),
-                ("Hanging Straight-Leg Raise (90°)", .reps, 8, 3, "Bar or Rings"),
-                ("Toes-to-Bar", .reps, 8, 3, "Pull-Up Bar"),
-                ("Dragon Flag (Tuck)", .reps, 6, 3, "Chair Leg / Door"),
-                ("Full Dragon Flag", .reps, 5, 3, "Chair Leg / Door")
-            ]
-        ),
-        makeLadder(
-            id: "isometric_compression",
-            name: "Isometric Compression (L-Sit & V-Sit)",
-            muscleGroup: .coreMidline,
-            workoutDay: .a,
-            items: [
-                ("Foot-Supported L-Sit", .seconds, 25, 3, "Heels on Floor"),
-                ("One-Leg Extended L-Sit", .seconds, 20, 3, "Floor / Chairs"),
-                ("Tuck L-Sit", .seconds, 20, 3, "Floor or Two Chairs"),
-                ("Advanced Tuck L-Sit", .seconds, 15, 3, "Floor or Two Chairs"),
-                ("Full L-Sit", .seconds, 15, 3, "Floor or Two Chairs"),
-                ("V-Sit", .seconds, 10, 3, "Floor"),
-                ("Manna", .seconds, 5, 3, "Floor")
-            ]
-        ),
-        makeLadder(
-            id: "obliques_rotational",
-            name: "Obliques & Rotational Core Progression",
-            muscleGroup: .coreMidline,
-            workoutDay: .b,
-            items: [
-                ("Side Plank (Knees Bent)", .seconds, 30, 3, "Floor"),
-                ("Side Plank (Legs Straight)", .seconds, 30, 3, "Floor"),
-                ("Side Plank with Hip Dip", .reps, 12, 3, "Floor"),
-                ("Star Side Plank", .seconds, 20, 3, "Floor"),
-                ("Russian Twist (Feet on Floor)", .reps, 16, 3, "Floor"),
-                ("Russian Twist (Feet Elevated)", .reps, 16, 3, "Floor"),
-                ("Floor Windshield Wiper (Knees Bent)", .reps, 12, 3, "Floor"),
-                ("Floor Windshield Wiper (Legs Straight)", .reps, 10, 3, "Floor"),
-                ("Hanging Windshield Wiper", .reps, 8, 3, "Pull-Up Bar")
-            ]
-        ),
-        makeLadder(
-            id: "lower_back_extension",
-            name: "Lower Back & Spinal Extension Ladder",
-            muscleGroup: .coreMidline,
-            workoutDay: .c,
-            items: [
-                ("Bird-Dog", .reps, 12, 3, "Floor"),
-                ("Prone Back Extension", .reps, 12, 3, "Floor"),
-                ("Superman Hold / Raise", .seconds, 25, 3, "Floor"),
-                ("Swimmer", .reps, 16, 3, "Floor"),
-                ("Reverse Hyperextension", .reps, 12, 3, "Table or Counter"),
-                ("Full Arch Body Hold", .seconds, 30, 3, "Floor")
-            ]
-        ),
-
-        // MARK: - Full-Body & Isometric Static Holds
-        makeLadder(
-            id: "front_lever",
-            name: "Front Lever Progression",
-            muscleGroup: .isometricHolds,
-            workoutDay: .b,
-            items: [
-                ("Tuck Front Lever", .seconds, 15, 3, "Bar or Rings"),
-                ("Advanced Tuck Front Lever", .seconds, 12, 3, "Bar or Rings"),
-                ("One-Leg Front Lever", .seconds, 10, 3, "Bar or Rings"),
-                ("Straddle Front Lever", .seconds, 8, 3, "Bar or Rings"),
-                ("Full Front Lever", .seconds, 5, 3, "Bar or Rings")
-            ]
-        ),
-        makeLadder(
-            id: "back_lever",
-            name: "Back Lever Progression",
-            muscleGroup: .isometricHolds,
-            workoutDay: .c,
-            items: [
-                ("German Hang", .seconds, 20, 3, "Bar or Rings"),
-                ("Skin the Cat", .reps, 5, 3, "Bar or Rings"),
-                ("Tuck Back Lever", .seconds, 15, 3, "Bar or Rings"),
-                ("Advanced Tuck Back Lever", .seconds, 12, 3, "Bar or Rings"),
-                ("Straddle Back Lever", .seconds, 10, 3, "Bar or Rings"),
-                ("Full Back Lever", .seconds, 6, 3, "Bar or Rings")
-            ]
-        ),
-        makeLadder(
-            id: "planche_progression",
-            name: "Planche Progression",
-            muscleGroup: .isometricHolds,
-            workoutDay: .a,
-            items: [
-                ("Planche Lean", .seconds, 25, 3, "Floor or Rings"),
-                ("Frog Stand (Crow Pose)", .seconds, 20, 3, "Floor"),
-                ("Tuck Planche", .seconds, 15, 3, "Floor or Rings"),
-                ("Advanced Tuck Planche", .seconds, 10, 3, "Floor or Rings"),
-                ("Straddle Planche", .seconds, 8, 3, "Floor or Rings"),
-                ("Full Planche", .seconds, 5, 3, "Floor or Rings")
+        ExerciseLadder(
+            id: "lateral_posterior_core",
+            name: "Lateral & Posterior Core",
+            targetMuscles: "Rotational, Lateral Trunk & Posterior Stability",
+            tiers: [
+                "Side plank (knees)",
+                "Full side plank",
+                "Copenhagen plank (short lever)",
+                "Reverse hyperextension / Superman hold (floor)",
+                "Side plank with hip dips / reach-through",
+                "Ring fallout / anti-rotation press hold",
+                "Hanging windshield-wiper tucks",
+                "Back lever tuck hold (rings/bar)",
+                "Hanging windshield wipers",
+                "Advanced tuck / straddle back-lever hold"
             ]
         )
     ]
 
-    static func ladders(for day: WorkoutDay) -> [ExerciseLadder] {
-        ladders.filter { $0.workoutDay == day }
-    }
+    private static let ladderMap: [String: ExerciseLadder] = Dictionary(
+        uniqueKeysWithValues: ladders.map { ($0.id, $0) }
+    )
 
     static func ladder(id: String) -> ExerciseLadder? {
-        ladders.first { $0.id == id }
+        ladderMap[id]
     }
 
-    private static func makeLadder(
-        id: String,
-        name: String,
-        muscleGroup: MuscleGroup,
-        workoutDay: WorkoutDay,
-        items: [(String, TrackingType, Int, Int, String)]
-    ) -> ExerciseLadder {
-        let steps = items.enumerated().map { index, item in
-            ExerciseStep(
-                id: "\(id)_t\(index + 1)",
-                ladderId: id,
-                tier: index + 1,
-                name: item.0,
-                trackingType: item.1,
-                checkpointTarget: item.2,
-                targetSets: item.3,
-                equipmentNote: item.4
-            )
+    static func ladderIds(for day: WorkoutDay) -> [String] {
+        switch day {
+        case .day1:
+            return [
+                "vertical_pull",
+                "horizontal_push",
+                "knee_dominant",
+                "horizontal_pull",
+                "hip_dominant",
+                "anterior_core"
+            ]
+        case .day2:
+            return [
+                "vertical_push",
+                "horizontal_pull",
+                "hip_dominant",
+                "horizontal_push",
+                "knee_dominant",
+                "lateral_posterior_core"
+            ]
+        case .day3:
+            return [
+                "horizontal_push",
+                "vertical_pull",
+                "knee_dominant",
+                "vertical_push",
+                "hip_dominant",
+                "anterior_core"
+            ]
         }
-        return ExerciseLadder(
-            id: id,
-            name: name,
-            muscleGroup: muscleGroup,
-            workoutDay: workoutDay,
-            steps: steps
-        )
+    }
+
+    static func ladders(for day: WorkoutDay) -> [ExerciseLadder] {
+        ladderIds(for: day).compactMap { ladder(id: $0) }
     }
 }

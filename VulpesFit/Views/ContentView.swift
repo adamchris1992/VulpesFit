@@ -1,15 +1,11 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Environment(LocalStore.self) private var store
-
     var body: some View {
-        @Bindable var bindableStore = store
-
         TabView {
-            TodayView()
+            WorkoutView()
                 .tabItem {
-                    Label("Today", systemImage: "flame.fill")
+                    Label("Workout", systemImage: "figure.strengthtraining.traditional")
                 }
 
             ProgressionsView()
@@ -17,15 +13,12 @@ struct ContentView: View {
                     Label("Progressions", systemImage: "list.number")
                 }
 
-            StatsView()
+            HistoryView()
                 .tabItem {
-                    Label("Stats", systemImage: "chart.bar.fill")
+                    Label("History", systemImage: "clock.arrow.circlepath")
                 }
         }
-        .tint(VulpesTheme.emerald)
+        .tint(VulpesTheme.accent)
         .preferredColorScheme(.dark)
-        .fullScreenCover(isPresented: $bindableStore.isWorkoutPresented) {
-            ActiveWorkoutView()
-        }
     }
 }

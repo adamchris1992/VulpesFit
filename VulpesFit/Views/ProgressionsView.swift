@@ -3,176 +3,52 @@ import SwiftUI
 struct ProgressionsView: View {
     @Environment(LocalStore.self) private var store
 
-    @State private var selectedGroup: MuscleGroup? = nil
-    @State private var inspectedLadder: ExerciseLadder?
-
     var body: some View {
-        let filtered = store.ladders.filter { selectedGroup == nil || $0.muscleGroup == selectedGroup }
-
         NavigationStack {
-            VStack(spacing: 0) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        filterChip(title: "All", isSelected: selectedGroup == nil) {
-                            selectedGroup = nil
-                        }
-                        ForEach(MuscleGroup.allCases) { group in
-                            filterChip(title: group.shortName, isSelected: selectedGroup == group) {
-                                selectedGroup = group
-                            }
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                }
-                .background(VulpesTheme.surface)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Tap any movement to choose the tier you want to use in your workouts.")
+                        .font(.subheadline)
+                        .foregroundStyle(VulpesTheme.textSecondary)
+                        .padding(.bottom, 4)
 
-                ScrollView {
-                    VStack(spacing: 12) {
-                        ForEach(filtered) { ladder in
-                            let prog = store.progress(for: ladder.id)
-                            let currentStep = ladder.step(forTier: prog.currentTier)
+                    ForEach(store.ladders) { ladder in
+                        let currentIdx = store.tierIndex(for: ladder.id)
 
-                            Button {
-                                inspectedLadder = ladder
-                            } label: {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    HStack {
-                                        Text(ladder.muscleGroup.shortName.uppercased())
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundStyle(VulpesTheme.emerald)
-                                        Spacer()
-                                        Text(ladder.workoutDay.title)
-                                            .font(.caption2.weight(.bold))
-                                            .foregroundStyle(VulpesTheme.textSecondary)
-                                            .padding(.horizontal, 8)
-                                            .padding(.vertical, 3)
-                                            .background(VulpesTheme.surfaceElevated)
-                                            .clipShape(Capsule())
-                                    }
-
+                        NavigationLink {
+                            LadderDetailView(ladder: ladder)
+                        } label: {
+                            HStack(spacing: 12) {
+                                VStack(alignment: .leading, spacing: 4) {
                                     Text(ladder.name)
                                         .font(.headline)
                                         .foregroundStyle(VulpesTheme.textPrimary)
 
-                                    HStack {
-                                        Text("Active: Tier \(prog.currentTier) — \(currentStep.name)")
-                                            .font(.subheadline.weight(.medium))
-                                            .foregroundStyle(VulpesTheme.textSecondary)
-                                        Spacer()
-                                        Text("\(prog.currentTier)/\(ladder.steps.count)")
-                                            .font(.subheadline.weight(.bold).monospacedDigit())
-                                            .foregroundStyle(VulpesTheme.emerald)
-                                    }
+                                    Text(ladder.exerciseName(at: currentIdx))
+                                        .font(.subheadline)
+                                        .foregroundStyle(VulpesTheme.accent)
+                                        .multilineTextAlignment(.leading)
 
-                                    ProgressView(
-                                        value: Double(prog.currentTier),
-                                        total: Double(ladder.steps.count)
-                                    )
-                                    .tint(prog.pendingSkillCheckTier != nil ? VulpesTheme.amber : VulpesTheme.emerald)
-
-                                    HStack {
-                                        Text("Checkpoint: \(currentStep.targetLabel)")
-                                            .font(.caption.monospacedDigit())
-                                            .foregroundStyle(VulpesTheme.textSecondary)
-                                        Spacer()
-                                        if let nextTier = prog.pendingSkillCheckTier {
-                                            Text("Skill Check Ready: Tier \(nextTier)")
-                                                .font(.caption.weight(.bold))
-                                                .foregroundStyle(VulpesTheme.amber)
-                                        }
-                                    }
-                                }
-                                .padding(14)
-                                .vulpesCard(border: prog.pendingSkillCheckTier != nil ? VulpesTheme.amber : VulpesTheme.border)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(16)
-                }
-            }
-            .background(VulpesTheme.background)
-            .navigationTitle("Progressions")
-            .navigationBarTitleDisplayMode(.inline)
-            .sheet(item: $inspectedLadder) { ladder in
-                LadderDetailSheet(ladder: ladder)
-            }
-        }
-    }
-
-    private func filterChip(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(.caption.weight(.bold))
-                .foregroundStyle(isSelected ? .black : VulpesTheme.textPrimary)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .background(isSelected ? VulpesTheme.emerald : VulpesTheme.surfaceElevated)
-                .clipShape(Capsule())
-        }
-    }
-}
-
-private struct LadderDetailSheet: View {
-    @Environment(LocalStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    let ladder: ExerciseLadder
-
-    var body: some View {
-        let prog = store.progress(for: ladder.id)
-
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(ladder.muscleGroup.rawValue)
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(VulpesTheme.emerald)
-                        .textCase(.uppercase)
-
-                    Text(ladder.name)
-                        .font(.title2.bold())
-                        .foregroundStyle(VulpesTheme.textPrimary)
-
-                    Text("Tap any tier to set your active starting level.")
-                        .font(.caption)
-                        .foregroundStyle(VulpesTheme.textSecondary)
-                        .padding(.bottom, 6)
-
-                    ForEach(ladder.steps) { step in
-                        let isCurrent = step.tier == prog.currentTier
-                        let isUnlocked = step.tier <= prog.currentTier
-
-                        Button {
-                            store.setManualTier(ladderId: ladder.id, tier: step.tier)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Text("\(step.tier)")
-                                    .font(.headline.monospacedDigit())
-                                    .foregroundStyle(isCurrent ? .black : (isUnlocked ? VulpesTheme.emerald : VulpesTheme.textMuted))
-                                    .frame(width: 34, height: 34)
-                                    .background(isCurrent ? VulpesTheme.emerald : VulpesTheme.surfaceElevated)
-                                    .clipShape(Circle())
-
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(step.name)
-                                        .font(.subheadline.weight(.semibold))
-                                        .foregroundStyle(isUnlocked ? VulpesTheme.textPrimary : VulpesTheme.textSecondary)
-                                    Text("\(step.targetLabel) • \(step.equipmentNote)")
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(VulpesTheme.textSecondary)
+                                    Text(ladder.targetMuscles)
+                                        .font(.caption)
+                                        .foregroundStyle(VulpesTheme.textMuted)
                                 }
 
                                 Spacer()
 
-                                if isCurrent {
-                                    Text("ACTIVE")
-                                        .font(.caption2.weight(.bold))
-                                        .foregroundStyle(VulpesTheme.emerald)
+                                VStack(alignment: .trailing, spacing: 4) {
+                                    Text("\(currentIdx + 1)/\(ladder.tiers.count)")
+                                        .font(.subheadline.weight(.bold).monospacedDigit())
+                                        .foregroundStyle(VulpesTheme.textPrimary)
+
+                                    Image(systemName: "chevron.right")
+                                        .font(.caption.weight(.semibold))
+                                        .foregroundStyle(VulpesTheme.textMuted)
                                 }
                             }
-                            .padding(12)
-                            .vulpesCard(border: isCurrent ? VulpesTheme.emerald : VulpesTheme.border)
+                            .padding(16)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .vulpesCard()
                         }
                         .buttonStyle(.plain)
                     }
@@ -180,12 +56,66 @@ private struct LadderDetailSheet: View {
                 .padding(16)
             }
             .background(VulpesTheme.background)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                        .foregroundStyle(VulpesTheme.emerald)
+            .navigationTitle("Progressions")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbarBackground(VulpesTheme.background, for: .navigationBar)
+        }
+    }
+}
+
+struct LadderDetailView: View {
+    @Environment(LocalStore.self) private var store
+    let ladder: ExerciseLadder
+
+    var body: some View {
+        let selectedIdx = store.tierIndex(for: ladder.id)
+
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(ladder.targetMuscles)
+                    .font(.subheadline)
+                    .foregroundStyle(VulpesTheme.textSecondary)
+                    .padding(.bottom, 6)
+
+                ForEach(Array(ladder.tiers.enumerated()), id: \.offset) { index, name in
+                    let isSelected = index == selectedIdx
+
+                    Button {
+                        store.setTier(ladderId: ladder.id, index: index)
+                    } label: {
+                        HStack(spacing: 14) {
+                            Text("\(index + 1)")
+                                .font(.subheadline.weight(.bold).monospacedDigit())
+                                .foregroundStyle(isSelected ? .black : VulpesTheme.textSecondary)
+                                .frame(width: 28, height: 28)
+                                .background(isSelected ? VulpesTheme.accent : VulpesTheme.surfaceElevated)
+                                .clipShape(Circle())
+
+                            Text(name)
+                                .font(.body.weight(isSelected ? .semibold : .regular))
+                                .foregroundStyle(VulpesTheme.textPrimary)
+                                .multilineTextAlignment(.leading)
+
+                            Spacer()
+
+                            if isSelected {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.title3)
+                                    .foregroundStyle(VulpesTheme.accent)
+                            }
+                        }
+                        .padding(14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .vulpesCard(border: isSelected ? VulpesTheme.accent : VulpesTheme.border)
+                    }
+                    .buttonStyle(.plain)
                 }
             }
+            .padding(16)
         }
+        .background(VulpesTheme.background)
+        .navigationTitle(ladder.name)
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(VulpesTheme.background, for: .navigationBar)
     }
 }
